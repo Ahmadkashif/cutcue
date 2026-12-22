@@ -11,19 +11,25 @@ from p03_endpointer.mixing import mean_power, measured_snr_db, noise_gain
 from p03_endpointer.vad import bench
 
 
-def _snr_error_of_file(row: dict) -> tuple[float, bool]:
-    """Subtract the known layers from the 16-bit file; what is left is the background as written."""
-    stems = bench.build_stems(row["split"], row["subset"], row["index"])
-    mix, _ = read_wav(row["wav"])
-    background = mix / row["peak_scale"] - stems.speech - stems.crowd
-    snr = measured_snr_db(stems.speech, background, stems.speech_mask)
-    labels_match = np.array_equal(np.load(row["labels"]), bench.frame_labels(stems.segments, len(mix)))
-    return abs(snr - row["snr_target_db"]), labels_match
+def _check_talk(rows: list[dict]) -> list[tuple[float, bool]]:
+    """All SNRs of one talk. Subtract the known layers from each 16-bit file; the rest is the background as written."""
+    stems, results = bench.build_stems(rows[0]["split"], rows[0]["subset"], rows[0]["index"]), []
+    for row in rows:
+        mix, _ = read_wav(row["wav"])
+        background = mix / row["peak_scale"] - stems.speech - stems.crowd
+        snr = measured_snr_db(stems.speech, background, stems.speech_mask)
+        labels_match = np.array_equal(np.load(row["labels"]), bench.frame_labels(stems.segments, len(mix)))
+        results.append((abs(snr - row["snr_target_db"]), labels_match))
+    return results
 
 
 def test_every_file_is_within_a_tenth_of_a_db(manifest):
+    talks = {}
+    for row in manifest:
+        talks.setdefault((row["split"], row["subset"], row["index"]), []).append(row)
     with ProcessPoolExecutor(MAX_WORKERS) as pool:
-        results = list(pool.map(_snr_error_of_file, manifest, chunksize=20))
+        results = [r for part in pool.map(_check_talk, talks.values(), chunksize=5) for r in part]
+    assert len(results) == len(manifest)
     print(f"\n{len(results)} files, worst SNR error {max(e for e, _ in results):.4f} dB")
     assert max(e for e, _ in results) < 0.1
     assert all(match for _, match in results)

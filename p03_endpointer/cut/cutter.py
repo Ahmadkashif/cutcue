@@ -22,6 +22,8 @@ from p03_endpointer.vad.energy_vad import EnergyVAD, VadConfig
 from p03_endpointer.vad.state_machine import labels_from_events, runs
 
 CROSSFADE_S = 0.01
+ROOM_PERCENTILE = 10          # the quietest tenth of a recording is the bare room
+LOUDNESS_WINDOW_FRAMES = 51   # about half a second
 DEAD_AIR, CROWD_ONLY = "dead air", "crowd"
 
 
@@ -35,6 +37,7 @@ class CutConfig:
     min_crowd_s: float = 0.8
     crowd_margin: float = 2.0        # log-likelihood ratio needed to call it crowd
     use_crowd: bool = True
+    room_margin_db: float = 6.0      # a cut is named "crowd" only where it is this much louder than the room
 
 
 @dataclass(frozen=True)
@@ -73,8 +76,22 @@ def find_crowd(score: np.ndarray, config: CutConfig) -> np.ndarray:
     return crowd
 
 
+def louder_than_room(x: np.ndarray, margin_db: float) -> np.ndarray:
+    """True where the half-second level is well above the quietest tenth of the recording.
+
+    Room hiss has no pitch, so the crowd model alone would call dead air "crowd".
+    """
+    blocks = x[:len(x) // LABEL_HOP * LABEL_HOP].reshape(-1, LABEL_HOP)
+    window = np.ones(LOUDNESS_WINDOW_FRAMES)
+    covered = np.convolve(np.ones(len(blocks)), window, mode="same")      # fewer blocks under the window at the ends
+    power = np.convolve(np.var(blocks, axis=1), window, mode="same") / covered
+    return power > np.percentile(power, ROOM_PERCENTILE) * 10 ** (margin_db / 10)
+
+
 # [S18] keep = speech (padded) that is not crowd; cut = everything else that lasts
-def plan_cuts(speech: np.ndarray, score: np.ndarray | None, config: CutConfig) -> list[Cut]:
+def plan_cuts(speech: np.ndarray, score: np.ndarray | None, config: CutConfig,
+              loud: np.ndarray | None = None) -> list[Cut]:
+    """`loud` only decides the name of a cut, never what is cut."""
     pad = ev.ms_to_frames(config.pad_ms)
     crowd = find_crowd(score, config) if score is not None and config.use_crowd else np.zeros(len(speech), dtype=bool)
     keep = dilate(speech & ~crowd, pad)
@@ -86,7 +103,7 @@ def plan_cuts(speech: np.ndarray, score: np.ndarray | None, config: CutConfig) -
         # At the very start and end of the file there is no neighbour to breathe with.
         a = start + (trim if start > 0 else 0)
         b = end - (trim if end < len(keep) else 0)
-        cuts += _split_by_label(a, b, crowd)
+        cuts += _split_by_label(a, b, crowd if loud is None else crowd & loud)
     return cuts
 
 
@@ -124,4 +141,4 @@ def find_cuts(x: np.ndarray, system: str = "energy", config: CutConfig = CutConf
               vad: VadConfig = VadConfig()) -> list[Cut]:
     """The whole path for one recording at 16 kHz."""
     score = crowd_score(x) if config.use_crowd else None
-    return plan_cuts(detect_speech(x, system, config, vad), score, config)
+    return plan_cuts(detect_speech(x, system, config, vad), score, config, louder_than_room(x, config.room_margin_db))

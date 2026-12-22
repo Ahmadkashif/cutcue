@@ -1,0 +1,23 @@
+$ ./vl -m p03_endpointer tune
+
+== Frame decisions: best mean score on the dev split ==
+chosen on                digits_f1  dense_f1  digits_long_f1  dense_long_f1  score  settings
+-----------------------  ---------  --------  --------------  -------------  -----  ------------------------------------------------------------------------
+digits and dense speech       0.73      0.85            0.68           0.94   0.80  floor_window_s=5 floor_percentile=20 onset_db=4 offset_db=0 zcr_max=0.25
+digits only                   0.79      0.63            0.72           0.84   0.75  floor_window_s=2 floor_percentile=45 onset_db=4 offset_db=0 zcr_max=0.25
+
+== Phone agent: mean wait plus the cost of cutting people off ==
+onset_db=8 offset_db=2 hangover_ms=900: mean wait 903 ms, 5.0% cut off early
+
+== Baselines ==
+WebRTC mode 3, F1 by mode {0: 0.549, 1: 0.593, 2: 0.67, 3: 0.729}
+Silero threshold 0.65, F1 0.851
+
+== Cutter: each system's best settings on four dev shows ==
+system                   net time saved (s)  settings                                                   thresholds
+-----------------------  ------------------  ---------------------------------------------------------  ----------------------
+ours                                 343.35  pad_ms=400 hangover_ms=200 crowd_margin=3 min_crowd_s=0.8  onset_db=8 offset_db=4
+ours, no crowd step                  244.82  pad_ms=400 hangover_ms=200 crowd_margin=0 min_crowd_s=1    onset_db=8 offset_db=4
+WebRTC mode 3                        234.41  pad_ms=400 hangover_ms=100 crowd_margin=0 min_crowd_s=1                         -
+Silero                               396.75  pad_ms=400 hangover_ms=100 crowd_margin=0 min_crowd_s=1                         -
+Silero + our crowd step              402.38  pad_ms=400 hangover_ms=200 crowd_margin=3 min_crowd_s=1.2                       -

@@ -1,0 +1,114 @@
+$ ./vl -m p03_endpointer demo --no-pause --no-play
+An editor's problem, paraphrased: a 90-minute live show takes days to edit
+because of dead air and crowd noise. Building the show (cached after the first run) ...
+
+==============================================================================
+ STEP 1 of 8  A 10-minute live show, with every second labelled
+==============================================================================
+Two hosts, dead air, clapping, laughing and a steady room hum.
+This is a synthetic mix of public recordings, not a real podcast.
+speech                                             5.73 min
+quiet                                              2.89 min
+crowd with nobody talking                          1.38 min
+
+  # speech   . quiet   c clapping   l laughing
+  l..#.####..#cl#.#######..#c##c##.#######c####cc###########c#l#######.##.#..
+  audio: data/p03_liveshow/demo/1_raw.wav   (the raw show, 20 s from 359 s)
+
+==============================================================================
+ STEP 2 of 8  How loud is speech next to the room?
+==============================================================================
+The detector never uses a fixed level. It tracks the quiet part of the last few
+seconds (the noise floor) and compares each 20 ms frame with it.
+typical level above the floor: speech              17.93 dB
+typical level above the floor: quiet               -0.21 dB
+typical level above the floor: crowd               11.30 dB
+bar to start speech                                8.00 dB above the floor
+bar to continue speech                             4.00 dB above the floor
+  picture: p03_endpointer/outputs/demo_trace.png
+  Crowd noise clears the bar too. Loudness alone cannot tell applause from a host.
+
+==============================================================================
+ STEP 3 of 8  The same audio, 20 ms at a time
+==============================================================================
+A live system gets small chunks and must answer before the next one arrives.
+event         happened at (s)  known at (s)  delay (ms)
+------------  ---------------  ------------  ----------
+speech_start           358.99        359.04       50.00
+speech_end             360.48        360.68      200.00
+speech_start           360.83        360.88       50.00
+speech_end             363.65        363.85      200.00
+speech_start           365.85        365.90       50.00
+speech_end             365.96        366.16      200.00
+speech_start           366.21        366.26       50.00
+speech_end             366.28        366.48      200.00
+speech_start           366.54        366.59       50.00
+speech_end             366.99        367.19      200.00
+speech_start           367.45        367.50       50.00
+speech_end             370.35        370.55      200.00
+speech_start           371.88        371.93       50.00
+speech_end             372.48        372.68      200.00
+speech_start           373.11        373.16       50.00
+speech_end             374.61        374.81      200.00
+typical compute per 20 ms chunk                    0.06 ms (shared machine)
+
+==============================================================================
+ STEP 4 of 8  Is it a host or the audience?
+==============================================================================
+Five features (hiss, its steadiness, flatness, lack of pitch, level swings) feed one
+bell curve per class. Crowd must win by a margin of 3.
+clapping: frames recognised                        96.62 %
+  audio: data/p03_liveshow/demo/4_clapping.wav   (clapping from the show)
+laughing: frames recognised                        8.00 %
+  audio: data/p03_liveshow/demo/4_laughing.wav   (laughing from the show)
+speech wrongly called crowd                        1.14 % of frames
+  Laughter has pitch and rhythm, like speech. Our simple model mostly leaves it in.
+
+==============================================================================
+ STEP 5 of 8  The cut list
+==============================================================================
+The editor imports this file in Audacity: File > Import > Labels. Nothing is cut
+until they agree.
+0.000000	1.470000	dead air
+12.400000	16.390000	dead air
+19.480000	22.200000	dead air
+25.810000	27.800000	crowd
+27.800000	28.240000	dead air
+31.460000	35.260000	dead air
+... 52 labels in all
+  file: p03_endpointer/outputs/demo_cuts_audacity.txt
+  The format is tested; the file has not been opened in Audacity here.
+
+==============================================================================
+ STEP 6 of 8  Before and after
+==============================================================================
+The same 20 seconds, then the edited version.
+  before  .#####.cccccccccccccccc...#####.cccccccccccccccc.###.######................
+  cut             xxxxxxxxxxxxxxxx         xxxxxxxxxxxxxx              xxxxxxxxxxxxxx
+whole show before                                  10.00 min
+whole show after                                   8.03 min
+  audio: data/p03_liveshow/demo/6_before.wav   (before)
+  audio: data/p03_liveshow/demo/6_after.wav   (after)
+
+==============================================================================
+ STEP 7 of 8  The numbers an editor cares about
+==============================================================================
+Every system had its padding tuned the same way, on other shows.
+system                   removed (min)  speech cut (ms/min)  damaged  dead air found (%)  crowd found (%)  claps (%)  laughs (%)
+-----------------------  -------------  -------------------  -------  ------------------  ---------------  ---------  ----------
+ours                              1.96                97.00        2               77.37            38.21      82.91        0.00
+ours, no crowd step               1.44                97.00        2               75.62             3.02       6.55        0.00
+WebRTC mode 3                     1.40                 0.00        0               74.73             2.61       5.58        0.07
+Silero                            2.26                 0.00        0               76.39            62.57      81.57       46.33
+Silero + our crowd step           2.30                 0.00        0               76.94            64.36      85.45       46.33
+
+  Ours removed 1.96 of 10 minutes and cut 97 ms of speech per minute.
+  Silero removed 2.26 minutes and cut 0 ms per minute.
+
+==============================================================================
+ STEP 8 of 8  The same detector on a phone call
+==============================================================================
+An editor hates a lost word. A caller hates being cut off, and also hates waiting.
+  Waiting 850 ms of silence cuts off 5.0% of read sentences
+  and makes the caller wait 860 ms on average (from the endpoint command).
+  Same code, different costs, different settings.

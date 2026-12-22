@@ -1,0 +1,2 @@
+$ ./vl -m p03_endpointer report
+wrote p03_endpointer/REPORT.md

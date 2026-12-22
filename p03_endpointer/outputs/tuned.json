@@ -100,6 +100,64 @@
    }
   }
  },
+ "agent": {
+  "cost_ms": 1102.982456140351,
+  "mean_wait_ms": 902.9824561403509,
+  "early_pct": 5.0,
+  "turns_heard": 120,
+  "knobs": {
+   "onset_db": 8.0,
+   "offset_db": 2.0,
+   "hangover_ms": 900
+  },
+  "settings_tried": 160,
+  "runners_up": [
+   {
+    "cost_ms": 1116.6961651917404,
+    "mean_wait_ms": 883.362831858407,
+    "early_pct": 5.833333333333333,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 8.0,
+     "offset_db": 4.0,
+     "hangover_ms": 900
+    }
+   },
+   {
+    "cost_ms": 1128.2318840579708,
+    "mean_wait_ms": 961.5652173913041,
+    "early_pct": 4.166666666666667,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 6.0,
+     "offset_db": 2.0,
+     "hangover_ms": 900
+    }
+   },
+   {
+    "cost_ms": 1128.5545722713864,
+    "mean_wait_ms": 895.2212389380531,
+    "early_pct": 5.833333333333333,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 8.0,
+     "offset_db": 3.0,
+     "hangover_ms": 900
+    }
+   },
+   {
+    "cost_ms": 1130.438596491228,
+    "mean_wait_ms": 930.438596491228,
+    "early_pct": 5.0,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 8.0,
+     "offset_db": 1.0,
+     "hangover_ms": 900
+    }
+   }
+  ]
+ },
  "webrtc": {
   "mode": 3,
   "f1_by_mode": {

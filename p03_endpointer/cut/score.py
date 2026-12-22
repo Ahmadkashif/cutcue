@@ -21,7 +21,7 @@ import numpy as np
 
 from p03_endpointer import BACKGROUND, CROWD, FRAMES_PER_S, MAX_WORKERS, OUTPUT_DIR, SPEECH
 from p03_endpointer.crowd.classifier import MODEL_FILE, crowd_score, load_model
-from p03_endpointer.cut.cutter import Cut, CutConfig, cut_mask, detect_speech, plan_cuts
+from p03_endpointer.cut.cutter import CROWD_ONLY, Cut, CutConfig, cut_mask, detect_speech, louder_than_room, plan_cuts
 from p03_endpointer.cut.liveshow import Show, ShowConfig, build_show
 from p03_endpointer.vad import baselines
 from p03_endpointer.vad.energy_vad import VadConfig
@@ -48,7 +48,10 @@ def score_cuts(cuts: list[Cut], show: Show, config: CutConfig) -> dict[str, floa
     crowd_only = labels == CROWD
     share = lambda kind: float(100 * removed[crowd_only & (show.crowd_kind == kind)].mean())
     damaged = sum(removed[a:b].sum() * 1000 / FRAMES_PER_S >= WORD_DAMAGE_MS for a, b in runs(lost))
-    return {"removed_min": float(removed.sum() / FRAMES_PER_S / 60), "cuts": len(cuts),
+    named_crowd = cut_mask([c for c in cuts if c.label == CROWD_ONLY], len(labels))
+    not_speech = removed & ~lost
+    return {"right_name_pct": float(100 * (named_crowd == crowd_only)[not_speech].mean()) if not_speech.any() else 0.0,
+            "removed_min": float(removed.sum() / FRAMES_PER_S / 60), "cuts": len(cuts),
             "lost_speech_ms_per_min": float((removed & lost).sum() * 1000 / FRAMES_PER_S / minutes),
             "damaged_stretches": int(damaged), "speech_stretches": len(runs(lost)),
             "dead_air_found_pct": 100 * found / max(target, 1), "crowd_found_pct": float(100 * removed[crowd_only].mean()),
@@ -69,7 +72,8 @@ def show_signals(show: Show) -> dict:
 def run_variant(name: str, show: Show, signals: dict, config: CutConfig, vad: VadConfig) -> tuple[list[Cut], dict]:
     system, use_crowd = VARIANTS[name]
     config = replace(config, use_crowd=use_crowd)
-    cuts = plan_cuts(detect_speech(show.audio, system, config, vad, signals), signals["crowd"], config)
+    cuts = plan_cuts(detect_speech(show.audio, system, config, vad, signals), signals["crowd"], config,
+                     louder_than_room(show.audio, config.room_margin_db))
     return cuts, score_cuts(cuts, show, config)
 
 

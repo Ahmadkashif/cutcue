@@ -6,7 +6,7 @@ import pytest
 
 from p03_endpointer import BACKGROUND, CROWD, LABEL_HOP, SPEECH
 from p03_endpointer.cut import labels as audacity
-from p03_endpointer.cut.cutter import CROWD_ONLY, DEAD_AIR, Cut, CutConfig, cut_mask, plan_cuts, render
+from p03_endpointer.cut.cutter import CROWD_ONLY, DEAD_AIR, Cut, CutConfig, cut_mask, louder_than_room, plan_cuts, render
 from p03_endpointer.cut.liveshow import Show
 from p03_endpointer.cut.score import score_cuts
 
@@ -45,6 +45,18 @@ def test_crowd_becomes_its_own_label():
     score[:] = -5.0
     score[200:240] = 5.0                                                  # 0.4 s is too short to trust
     assert plan_cuts(speech, score, CONFIG) == []
+
+
+def test_quiet_hiss_is_named_dead_air_and_loud_hiss_crowd():
+    """The crowd model alone calls both of these crowd, because neither has pitch."""
+    x = np.random.default_rng(0).standard_normal(1000 * LABEL_HOP) * 0.002
+    x[500 * LABEL_HOP:] *= 30
+    speech, score = np.zeros(1000, dtype=bool), np.full(1000, 5.0)
+    first, second = plan_cuts(speech, score, CONFIG, louder_than_room(x, CONFIG.room_margin_db))
+    assert (first.label, second.label) == (DEAD_AIR, CROWD_ONLY)
+    assert abs(first.end_s - 5.0) < 0.3
+    whole = plan_cuts(speech, score, CONFIG)
+    assert np.array_equal(cut_mask(whole, 1000), cut_mask([first, second], 1000))   # names change, cuts do not
 
 
 def test_cuts_are_ordered_and_do_not_overlap():

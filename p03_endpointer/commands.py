@@ -288,6 +288,7 @@ def run_cut_compare(_args) -> None:
     print_cut_table(r["mean"])
     print("'damaged' counts speech stretches that lost 50 ms or more, out of about "
           f"{r['mean']['ours']['speech_stretches']:.0f} per show")
+    print(f"cut time given the right name, dead air or crowd: {r['mean']['ours']['right_name_pct']:.1f}% (ours)")
     heading("Our cutter, show by show")
     print_table(["seed", "removed (min)", "speech cut (ms/min)", "dead air found (%)"],
                 [[seed, s["ours"]["removed_min"], s["ours"]["lost_speech_ms_per_min"], s["ours"]["dead_air_found_pct"]]

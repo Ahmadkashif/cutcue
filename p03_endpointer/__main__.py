@@ -14,7 +14,7 @@ import os
 import sys
 from pathlib import Path
 
-from p03_endpointer import DEFAULT_SEED, OUTPUT_DIR
+from p03_endpointer import DEFAULT_SEED, OUTPUT_DIR, PACKAGE_DIR
 from p03_endpointer import commands as c
 
 DEFAULT_CLIP = "noise-test-002-snr10"
@@ -133,6 +133,7 @@ def add_customer_commands(sub) -> None:
     p.add_argument("--keep-pause-s", type=float)
     p.add_argument("--pad-ms", type=int)
     p.add_argument("--crowd-margin", type=float)
+    p.add_argument("--room-margin-db", type=float, help="how much louder than the room a cut must be to be named crowd")
     p.add_argument("--min-crowd-s", type=float)
     p.add_argument("--no-crowd", action="store_true", help="switch the crowd step off")
     add_vad_knobs(p, None)
@@ -167,19 +168,19 @@ def add_pitch_and_voice_commands(sub) -> None:
 
 
 class Tee:
-    """Write to the terminal and to a file at the same time."""
+    """Write to the terminal and to a log. The log is public, so it gets paths relative to this repo."""
 
-    def __init__(self, *streams):
-        self.streams = streams
+    def __init__(self, terminal, log):
+        self.terminal, self.log = terminal, log
 
     def write(self, text: str) -> int:
-        for s in self.streams:
-            s.write(text)
+        self.terminal.write(text)
+        self.log.write(text.replace(f"{PACKAGE_DIR.parent}/", ""))
         return len(text)
 
     def flush(self) -> None:
-        for s in self.streams:
-            s.flush()
+        self.terminal.flush()
+        self.log.flush()
 
 
 def run_all(args) -> None:
