@@ -14,7 +14,7 @@ import os
 import sys
 from pathlib import Path
 
-from p03_endpointer import DEFAULT_SEED, OUTPUT_DIR, PACKAGE_DIR
+from p03_endpointer import DEFAULT_SEED, MAX_WORKERS, OUTPUT_DIR, PACKAGE_DIR
 from p03_endpointer import commands as c
 
 DEFAULT_CLIP = "noise-test-002-snr10"
@@ -77,7 +77,11 @@ def add_benchmark_commands(sub) -> None:
     p.add_argument("--feature", choices=("energy", "level", "zcr"), default="energy", help="energy = dB above the floor; level = raw dBFS")
     p.add_argument("--prior", type=float, help="assumed share of speech (default: the real share)")
     p.set_defaults(run=c.run_stats)
-    sub.add_parser("tune", help="choose all settings on the dev split").set_defaults(run=c.run_tune)
+    p = sub.add_parser("tune", help="choose settings on the dev split")
+    parts = ("frame", "agent", "baselines", "cutter")
+    p.add_argument("--only", nargs="+", choices=parts, default=parts, help="tune these parts, keep the rest as saved")
+    p.add_argument("--workers", type=int, default=MAX_WORKERS, help="processes to run side by side")
+    p.set_defaults(run=c.run_tune)
 
 
 def add_detector_commands(sub) -> None:

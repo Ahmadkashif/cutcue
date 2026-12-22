@@ -38,6 +38,7 @@ DENSE_CLIPS, DENSE_SECONDS = 12, 18.0
 LONG_HANGOVER_MS = 500
 SILERO_THRESHOLDS = tuple(np.round(np.arange(0.2, 0.95, 0.05), 2))
 RESULT_FILE = OUTPUT_DIR / "tuned.json"
+PARTS = ("frame", "agent", "baselines")
 
 
 def _counts(truth, guess):
@@ -151,19 +152,31 @@ def _baseline_f1(rows, flags_of) -> float:
     return _mean_f1(counts)
 
 
-def run_tuning() -> dict:
-    with ProcessPoolExecutor(MAX_WORKERS) as pool:
+def tune_frame(workers: int = MAX_WORKERS) -> dict:
+    with ProcessPoolExecutor(workers) as pool:
         results = [r for part in pool.map(_grid_part, GRID["floor_window_s"]) for r in part]
     results.sort(key=lambda r: -r["score"])
-    digits_only = max(results, key=lambda r: r["digits_f1"])
+    return {**results[0], "settings_tried": len(results), "runners_up": results[1:6],
+            "digits_only": max(results, key=lambda r: r["digits_f1"])}
+
+
+def tune_baselines() -> dict:
     rows = bench.load_manifest("noise", "dev")
     ev.ensure_scores(rows)
     modes = {m: _baseline_f1(rows, lambda s, m=m: s["webrtc"][m]) for m in range(4)}
     silero = {float(t): _baseline_f1(rows, lambda s, t=t: ev.silero_flags(s["silero"], t)) for t in SILERO_THRESHOLDS}
-    result = {"energy": {**results[0], "settings_tried": len(results), "runners_up": results[1:6],
-                         "digits_only": digits_only},
-              "agent": tune_agent(),
-              "webrtc": {"mode": max(modes, key=modes.get), "f1_by_mode": modes},
-              "silero": {"threshold": max(silero, key=silero.get), "f1_by_threshold": silero}}
+    return {"webrtc": {"mode": max(modes, key=modes.get), "f1_by_mode": modes},
+            "silero": {"threshold": max(silero, key=silero.get), "f1_by_threshold": silero}}
+
+
+def run_tuning(parts: tuple[str, ...] = PARTS, workers: int = MAX_WORKERS) -> dict:
+    """Tune the chosen parts. A part that is left out keeps its saved settings."""
+    result = json.loads(RESULT_FILE.read_text()) if RESULT_FILE.exists() else {}
+    if "frame" in parts:
+        result["energy"] = tune_frame(workers)
+    if "agent" in parts:
+        result["agent"] = tune_agent()
+    if "baselines" in parts:
+        result |= tune_baselines()
     RESULT_FILE.write_text(json.dumps(result, indent=1))
     return result

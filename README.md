@@ -35,6 +35,14 @@ From this folder:
 ./vl -m pytest p03_endpointer -q
 ```
 
+Choosing the settings again is the slow part. The full `tune` took 432 s here, with 4 processes on a busy shared machine. To run less of it, pick parts. The others keep their saved settings:
+
+```
+./vl -m p03_endpointer tune --only agent                 # phone-agent settings, 7 s
+./vl -m p03_endpointer tune --only baselines             # WebRTC and Silero settings, 2 s
+./vl -m p03_endpointer tune --only cutter --workers 2    # the editor's settings, with 2 processes
+```
+
 The first run of `bench` builds the benchmark in `./data` from datasets that are already there: LibriSpeech dev-clean, FSDD, Speech Commands background noise and ESC-50. Tests that need it are skipped with a reason when it is missing.
 
 `./vl` runs the shared environment of the study-track workspace on 8 of the 16 cores at low priority. Outside that workspace, use any Python 3.12 environment with numpy, scipy, torch (CPU) and the packages in `requirements-extra.txt`.

@@ -88,10 +88,10 @@ def _prepare(split_seed: tuple[str, int]) -> None:
     show_signals(build_show(ShowConfig(split=split_seed[0], seed=split_seed[1])))
 
 
-def prepare_shows(split: str, seeds: tuple[int, ...]) -> None:
+def prepare_shows(split: str, seeds: tuple[int, ...], workers: int = MAX_WORKERS) -> None:
     """Build shows and their slow signals side by side."""
     load_model()
-    with ProcessPoolExecutor(MAX_WORKERS) as pool:
+    with ProcessPoolExecutor(workers) as pool:
         list(pool.map(_prepare, [(split, seed) for seed in seeds]))
 
 
@@ -119,12 +119,12 @@ def _tune_part(job: tuple) -> tuple[str, float, dict]:
                            "vad": {"onset_db": onset, "offset_db": offset}}
 
 
-def tune_cutter() -> dict:
+def tune_cutter(workers: int = MAX_WORKERS) -> dict:
     """Every system gets its own best padding and hangover, chosen by the same rule on the same dev shows."""
-    prepare_shows("dev", DEV_SEEDS)
+    prepare_shows("dev", DEV_SEEDS, workers)
     jobs = [(name, bars, hangover) for name in VARIANTS
             for bars in (VAD_BARS if VARIANTS[name][0] == "energy" else VAD_BARS[:1]) for hangover in HANGOVERS_MS]
-    with ProcessPoolExecutor(MAX_WORKERS) as pool:
+    with ProcessPoolExecutor(workers) as pool:
         parts = list(pool.map(_tune_part, jobs))
     result = {name: max((p for p in parts if p[0] == name), key=lambda p: p[1])[2] for name in VARIANTS}
     TUNED_FILE.write_text(json.dumps(result, indent=1))

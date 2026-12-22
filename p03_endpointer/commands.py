@@ -113,26 +113,33 @@ def run_stats(args) -> None:
     save_result(f"stats_{args.feature}", [{k: v for k, v in r.items() if k != "values"} for r in rows])
 
 
-def run_tune(_args) -> None:
+def run_tune(args) -> None:
     from p03_endpointer.cut import score
     from p03_endpointer.vad import tune
 
-    r = tune.run_tuning()
-    heading("Frame decisions: best mean score on the dev split")
-    names = ["digits_f1", "dense_f1", "digits_long_f1", "dense_long_f1", "score"]
-    print_table(["chosen on", *names, "settings"], [
-        ["digits and dense speech", *(r["energy"][n] for n in names), _short(r["energy"]["knobs"])],
-        ["digits only", *(r["energy"]["digits_only"][n] for n in names), _short(r["energy"]["digits_only"]["knobs"])]])
-    heading("Phone agent: mean wait plus the cost of cutting people off")
-    a = r["agent"]
-    print(f"{_short(a['knobs'])}: mean wait {a['mean_wait_ms']:.0f} ms, {a['early_pct']:.1f}% cut off early")
-    heading("Baselines")
-    print(f"WebRTC mode {r['webrtc']['mode']}, F1 by mode {({m: round(v, 3) for m, v in r['webrtc']['f1_by_mode'].items()})}")
-    print(f"Silero threshold {r['silero']['threshold']}, F1 {max(r['silero']['f1_by_threshold'].values()):.3f}")
-    heading("Cutter: each system's best settings on four dev shows")
-    cutter = score.tune_cutter()
-    print_table(["system", "net time saved (s)", "settings", "thresholds"],
-                [[n, v["net_saved_s"], _short(v["cut"]), _short(v["vad"]) if "ours" in n else "-"] for n, v in cutter.items()])
+    if frame_parts := tuple(p for p in tune.PARTS if p in args.only):
+        r = tune.run_tuning(frame_parts, args.workers)
+    if "frame" in args.only:
+        heading("Frame decisions: best mean score on the dev split")
+        names = ["digits_f1", "dense_f1", "digits_long_f1", "dense_long_f1", "score"]
+        print_table(["chosen on", *names, "settings"], [
+            ["digits and dense speech", *(r["energy"][n] for n in names), _short(r["energy"]["knobs"])],
+            ["digits only", *(r["energy"]["digits_only"][n] for n in names), _short(r["energy"]["digits_only"]["knobs"])]])
+    if "agent" in args.only:
+        heading("Phone agent: mean wait plus the cost of cutting people off")
+        a = r["agent"]
+        print(f"{_short(a['knobs'])}: mean wait {a['mean_wait_ms']:.0f} ms, {a['early_pct']:.1f}% cut off early")
+    if "baselines" in args.only:
+        heading("Baselines")
+        by_mode = {m: round(v, 3) for m, v in r["webrtc"]["f1_by_mode"].items()}
+        print(f"WebRTC mode {r['webrtc']['mode']}, F1 by mode {by_mode}")
+        print(f"Silero threshold {r['silero']['threshold']}, F1 {max(r['silero']['f1_by_threshold'].values()):.3f}")
+    if "cutter" in args.only:
+        heading("Cutter: each system's best settings on four dev shows")
+        cutter = score.tune_cutter(args.workers)
+        print_table(["system", "net time saved (s)", "settings", "thresholds"],
+                    [[n, v["net_saved_s"], _short(v["cut"]), _short(v["vad"]) if "ours" in n else "-"]
+                     for n, v in cutter.items()])
 
 
 def _short(knobs: dict) -> str:
