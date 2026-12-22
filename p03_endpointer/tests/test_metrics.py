@@ -5,7 +5,7 @@ from sklearn.metrics import roc_auc_score, roc_curve as sk_roc
 
 from p03_endpointer.vad import eval as ev
 from p03_endpointer.vad.state_machine import Event
-from p03_endpointer.vad.stats import Gaussian, bayes_threshold, fit_gaussian
+from p03_endpointer.vad.stats import Gaussian, bayes_threshold, error_rate, fit_gaussian
 
 
 def test_frame_metrics_by_hand():
@@ -34,6 +34,12 @@ def test_bayes_threshold_is_where_the_weighted_curves_cross():
     speech, other = Gaussian(12, 6), Gaussian(1, 2)
     t = bayes_threshold(speech, other, 0.25)
     assert 0.25 * speech.pdf(t) == pytest.approx(0.75 * other.pdf(t))
+
+
+def test_no_crossing_means_always_guess_the_common_class():
+    threshold = bayes_threshold(Gaussian(1.0, 1.0), Gaussian(0.0, 2.0), 0.1)     # noise wins everywhere
+    assert np.isnan(threshold)
+    assert error_rate(np.array([0.2, 0.3]), np.array([0.3, 0.4]), threshold, 0.1) == 0.1
 
 
 def test_gaussian_fit():

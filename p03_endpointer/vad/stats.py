@@ -42,7 +42,7 @@ def overlap(speech: np.ndarray, other: np.ndarray, bins: int = 60) -> float:
 
 # [S10] where prior * speech density equals (1 - prior) * noise density
 def bayes_threshold(speech: Gaussian, other: Gaussian, prior: float) -> float:
-    """Solve the quadratic from setting the two log-probabilities equal."""
+    """Solve the quadratic from setting the two log-probabilities equal. NaN when the weighted curves never cross."""
     a = 1 / (2 * other.std ** 2) - 1 / (2 * speech.std ** 2)
     b = speech.mean / speech.std ** 2 - other.mean / other.std ** 2
     c = (other.mean ** 2 / (2 * other.std ** 2) - speech.mean ** 2 / (2 * speech.std ** 2)
@@ -58,7 +58,12 @@ def bayes_threshold(speech: Gaussian, other: Gaussian, prior: float) -> float:
 
 
 def error_rate(speech: np.ndarray, other: np.ndarray, threshold: float, prior: float) -> float:
-    """Share of frames on the wrong side. Speech is above the line for energy, below it for ZCR."""
+    """Share of frames on the wrong side. Speech is above the line for energy, below it for ZCR.
+
+    NaN means no threshold exists: the best guess is then the more common class every time.
+    """
+    if np.isnan(threshold):
+        return float(min(prior, 1 - prior))
     if np.mean(speech) < np.mean(other):
         speech, other, threshold = -speech, -other, -threshold
     return float(prior * np.mean(speech <= threshold) + (1 - prior) * np.mean(other > threshold))

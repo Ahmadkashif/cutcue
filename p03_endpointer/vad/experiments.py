@@ -9,14 +9,16 @@ command is a rumour.
 """
 from __future__ import annotations
 
+import multiprocessing
 import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from functools import lru_cache
 
 import numpy as np
 
 from p01_phoneline.io import float_to_int16, read_wav
-from p03_endpointer import DEFAULT_SEED, LABEL_HOP, SAMPLE_RATE_HZ, sources
+from p03_endpointer import DEFAULT_SEED, LABEL_HOP, MAX_WORKERS, SAMPLE_RATE_HZ, sources
 from p03_endpointer.mixing import mean_power, measured_snr_db, noise_gain, scale_to_rms_dbfs, shared_peak_scale
 from p03_endpointer.vad import baselines, bench, eval as ev, faults
 from p03_endpointer.vad.energy_vad import AGENT_PROFILE, EnergyVAD, VadConfig
@@ -31,6 +33,12 @@ ROC_POINTS_KEPT = 200
 LIBRI_TAIL_S = 3.0
 LIBRI_SNR_DB = 20.0
 SENTENCES_PER_SPEAKER = 3
+
+
+def side_by_side(function, jobs: list[tuple]) -> list:
+    """Run independent jobs in up to 4 processes, results in order. Forked, so children reuse loaded audio."""
+    with ProcessPoolExecutor(min(MAX_WORKERS, len(jobs)), multiprocessing.get_context("fork")) as pool:
+        return [f.result() for f in [pool.submit(function, *job) for job in jobs]]
 
 
 # ---------------------------------------------------------------- one clip, one system
@@ -55,20 +63,26 @@ def compare(subset: str, systems=SYSTEMS, config: VadConfig = VadConfig(), smoot
     result = {"subset": subset, "split": split, "smoothing": smoothing, "rows": [], "roc": {}}
     rows = bench.load_manifest(subset, split)
     ev.ensure_scores(rows)
-    for snr_db in sorted({r["snr_target_db"] for r in rows}, reverse=True):
-        clips = [(r, read_wav(r["wav"])[0], ev.load_scores(r), ev.truth_labels(r))
-                 for r in rows if r["snr_target_db"] == snr_db]
-        for system in systems:
-            guesses, tally = [], ev.SegmentTally([], [])
-            for r, x, scores, truth in clips:
-                raw, events = raw_and_events(system, x, scores, config, ev.SHARED_HANGOVER_MS)
-                guesses.append(raw if smoothing == "raw" else labels_from_events(events, len(truth)))
-                ev.tally_segments(tally, r, events)
-            truth_all = np.concatenate([c[3] for c in clips])
-            result["rows"].append({"snr_db": snr_db, "system": system,
-                                   **ev.frame_metrics(truth_all, np.concatenate(guesses)), **tally.summary()})
-        result["roc"][str(int(snr_db))] = _roc_set(clips, config, truth_all)
+    snrs = sorted({r["snr_target_db"] for r in rows}, reverse=True)
+    jobs = [([r for r in rows if r["snr_target_db"] == snr_db], snr_db, systems, config, smoothing) for snr_db in snrs]
+    for snr_db, (scored, roc) in zip(snrs, side_by_side(_compare_at, jobs)):
+        result["rows"] += scored
+        result["roc"][str(int(snr_db))] = roc
     return result
+
+
+def _compare_at(rows: list[dict], snr_db: float, systems, config: VadConfig, smoothing: str) -> tuple[list[dict], dict]:
+    """Every system on the clips of one SNR."""
+    clips = [(r, read_wav(r["wav"])[0], ev.load_scores(r), ev.truth_labels(r)) for r in rows]
+    truth_all, scored = np.concatenate([c[3] for c in clips]), []
+    for system in systems:
+        guesses, tally = [], ev.SegmentTally([], [])
+        for r, x, scores, truth in clips:
+            raw, events = raw_and_events(system, x, scores, config, ev.SHARED_HANGOVER_MS)
+            guesses.append(raw if smoothing == "raw" else labels_from_events(events, len(truth)))
+            ev.tally_segments(tally, r, events)
+        scored.append({"snr_db": snr_db, "system": system, **ev.frame_metrics(truth_all, np.concatenate(guesses)), **tally.summary()})
+    return scored, _roc_set(clips, config, truth_all)
 
 
 # [S15] scores: ours is dB above the floor, Silero's is its probability, WebRTC has only 4 modes
@@ -112,6 +126,7 @@ def libri_turns(split: str = "test", snr_db: float = LIBRI_SNR_DB, baselines_too
     return turns
 
 
+@lru_cache(maxsize=4)
 def _bench_turns(snr_db: float, turn_gap_s: float) -> list[dict]:
     rows = bench.load_manifest("noise", "test", snr_db)
     ev.ensure_scores(rows)
@@ -122,20 +137,30 @@ def _bench_turns(snr_db: float, turn_gap_s: float) -> list[dict]:
 def endpoint_curve(source: str, hangovers_ms: list[int], systems=("ours", "ours-frame", "webrtc", "silero"), snr_db: float = 20.0,
                    turn_gap_s: float = 1.0, config: VadConfig = AGENT_PROFILE) -> list[dict]:
     """Sweep the hangover. "ours-frame" is our VAD with the settings tuned for frame F1, for contrast."""
-    clips = libri_turns("test", snr_db) if source == "libri" else _bench_turns(snr_db, turn_gap_s)
+    _turns(source, snr_db, turn_gap_s)              # load once here; the forked workers inherit it
+    parts = side_by_side(_endpoint_part, [(source, system, hangovers_ms, snr_db, turn_gap_s, config) for system in systems])
+    return [row for part in parts for row in part]
+
+
+def _turns(source: str, snr_db: float, turn_gap_s: float) -> list[dict]:
+    return libri_turns("test", snr_db) if source == "libri" else _bench_turns(snr_db, turn_gap_s)
+
+
+def _endpoint_part(source: str, system: str, hangovers_ms: list[int], snr_db: float, turn_gap_s: float,
+                   config: VadConfig) -> list[dict]:
+    """One system at every hangover."""
     rows = []
-    for system in systems:
-        for hangover_ms in hangovers_ms:
-            early, heard, waits = 0, 0, []
-            for c in clips:
-                _, events = raw_and_events("ours" if system == "ours-frame" else system, c["x"], c["scores"],
-                                           VadConfig() if system == "ours-frame" else config, hangover_ms)
-                e, h, w = ev.endpoint_outcomes(c["turns"], events)
-                early, heard, waits = early + e, heard + h, waits + w
-            rows.append({"source": source, "system": system, "hangover_ms": hangover_ms, "turns": heard,
-                         "early_pct": 100 * early / max(heard, 1),
-                         "mean_wait_ms": 1000 * float(np.mean(waits)) if waits else float("nan"),
-                         "p95_wait_ms": 1000 * float(np.percentile(waits, 95)) if waits else float("nan")})
+    for hangover_ms in hangovers_ms:
+        early, heard, waits = 0, 0, []
+        for c in _turns(source, snr_db, turn_gap_s):
+            _, events = raw_and_events("ours" if system == "ours-frame" else system, c["x"], c["scores"],
+                                       VadConfig() if system == "ours-frame" else config, hangover_ms)
+            e, h, w = ev.endpoint_outcomes(c["turns"], events)
+            early, heard, waits = early + e, heard + h, waits + w
+        rows.append({"source": source, "system": system, "hangover_ms": hangover_ms, "turns": heard,
+                     "early_pct": 100 * early / max(heard, 1),
+                     "mean_wait_ms": 1000 * float(np.mean(waits)) if waits else float("nan"),
+                     "p95_wait_ms": 1000 * float(np.percentile(waits, 95)) if waits else float("nan")})
     return rows
 
 
@@ -159,6 +184,10 @@ def score_fault(name: str, snr_db: float, config: VadConfig = VadConfig()) -> di
         ev.tally_segments(tally, r, events)
     return {"fault": name, "snr_db": snr_db, **ev.frame_metrics(np.concatenate(truths), np.concatenate(guesses)),
             "segments": n_events, "words": tally.words, **tally.summary()}
+
+
+def score_faults(names: list[str], snrs_db: list[float]) -> list[dict]:
+    return side_by_side(score_fault, [(name, float(snr_db)) for snr_db in snrs_db for name in names])
 
 
 def snr_bug_rows() -> list[dict]:

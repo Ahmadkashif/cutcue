@@ -1,0 +1,10 @@
+$ ./vl -m p03_endpointer stats --feature zcr
+
+== Speech and non-speech as two Gaussians: zcr ==
+SNR (dB)  speech share  speech mean  speech std  other mean  other std  overlap  Bayes threshold  its error  best by search  its error
+--------  ------------  -----------  ----------  ----------  ---------  -------  ---------------  ---------  --------------  ----------
+   20.00          0.25         0.15        0.11        0.34       0.15     0.48             0.15       0.21            0.09        0.18
+   10.00          0.25         0.20        0.13        0.34       0.15     0.60             0.10       0.24            0.08        0.23
+    5.00          0.25         0.23        0.13        0.34       0.15     0.69             0.04       0.25            0.07        0.24
+    0.00          0.25         0.26        0.14        0.34       0.15     0.78              nan       0.00            0.01        0.25
+plot: p03_endpointer/outputs/hist_zcr.png

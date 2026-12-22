@@ -1,0 +1,3 @@
+$ ./vl -m p03_endpointer check-own
+NOT RUN: no hand-labelled recordings yet.
+Record one with: ./vl -m p03_endpointer record --place kitchen --seconds 40

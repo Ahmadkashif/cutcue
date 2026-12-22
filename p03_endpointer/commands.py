@@ -27,7 +27,7 @@ RESULTS_DIR = OUTPUT_DIR / "results"
 def save_result(name: str, value) -> Path:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     path = RESULTS_DIR / f"{name}.json"
-    path.write_text(json.dumps(value, indent=1))
+    path.write_text(json.dumps(value))
     return path
 
 
@@ -99,12 +99,15 @@ def run_listen(args) -> None:
 def run_stats(args) -> None:
     from p03_endpointer import plots
     from p03_endpointer.vad import stats
+    from p03_endpointer.vad.experiments import side_by_side
 
-    rows = [stats.summarise(float(snr), args.feature, args.prior) for snr in (20, 10, 5, 0)]
+    rows = side_by_side(stats.summarise, [(snr, args.feature, args.prior) for snr in (20.0, 10.0, 5.0, 0.0)])
     heading(f"Speech and non-speech as two Gaussians: {args.feature}")
     _rows(rows, {"snr_db": "SNR (dB)", "prior": "speech share", "speech_mean": "speech mean", "speech_std": "speech std",
                  "other_mean": "other mean", "other_std": "other std", "overlap": "overlap", "bayes_threshold": "Bayes threshold",
                  "bayes_error": "its error", "best_threshold": "best by search", "best_error": "its error "})
+    if any(np.isnan(r["bayes_threshold"]) for r in rows):
+        print("nan: the weighted curves never cross, so the best guess is always non-speech")
     if args.feature != "level":
         print("plot:", short_path(plots.histograms(rows, args.feature)))
     save_result(f"stats_{args.feature}", [{k: v for k, v in r.items() if k != "values"} for r in rows])
@@ -214,7 +217,7 @@ def run_faults(args) -> None:
     from p03_endpointer.vad import experiments, faults
 
     names = faults.AUDIO_FAULTS if args.inject == "all" else [n for n in ("none", args.inject) if n in faults.AUDIO_FAULTS]
-    rows = [experiments.score_fault(name, float(snr)) for snr in args.snrs for name in dict.fromkeys(names)]
+    rows = experiments.score_faults(list(dict.fromkeys(names)), args.snrs)
     heading("Break it: every fault on the same test clips")
     _rows(rows, {"snr_db": "SNR (dB)", "fault": "fault", "f1": "F1", "far": "FAR", "miss": "miss", "segments": "segments",
                  "words": "true words", "mid_word_ends_pct": "ended mid-word (%)", "false_triggers_per_min": "false triggers/min",
@@ -422,6 +425,11 @@ def run_check_own(args) -> int:
 def run_report(_args) -> None:
     from p03_endpointer import report
     print("wrote", short_path(report.write_report()))
+
+
+def run_deck_data(args) -> None:
+    from p03_endpointer import deck_data
+    print("wrote", deck_data.write_deck_data(args.out))
 
 
 def run_demo(args) -> int:

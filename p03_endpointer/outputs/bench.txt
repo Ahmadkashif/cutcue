@@ -1,0 +1,13 @@
+$ ./vl -m p03_endpointer bench
+benchmark already built; use --force to rebuild it
+
+== The benchmark ==
+subset  split  clips  minutes  background  speech  crowd only  worst SNR error (dB)
+------  -----  -----  -------  ----------  ------  ----------  --------------------
+noise   dev       80    21.26       75.6%   24.4%        0.0%               1.8e-15
+noise   test     200    50.95       75.2%   24.8%        0.0%               3.6e-15
+crowd   dev       80    21.26       40.4%   24.4%       35.2%               1.8e-15
+crowd   test     200    50.95       42.1%   24.8%       33.0%               3.6e-15
+
+The SNR error above is measured on the layers before the file is written.
+tests/test_bench.py measures it again from the 16-bit files.

@@ -17,7 +17,7 @@ from pathlib import Path
 from p03_endpointer import DEFAULT_SEED, OUTPUT_DIR
 from p03_endpointer import commands as c
 
-DEFAULT_CLIP = "noise-test-001-snr10"
+DEFAULT_CLIP = "noise-test-002-snr10"
 SYSTEMS = ("ours", "webrtc", "silero", "silero-tuned")
 FAULT_NAMES = ("none", "fixed-threshold", "no-hysteresis", "no-hangover", "gain-jump", "dc-offset", "babble", "wrong-rate",
                "snr-power-bug")
@@ -207,6 +207,9 @@ def build_parser() -> argparse.ArgumentParser:
     add_customer_commands(sub)
     add_pitch_and_voice_commands(sub)
     sub.add_parser("report", help="rebuild REPORT.md from saved results").set_defaults(run=c.run_report)
+    p = sub.add_parser("deck-data", help="write the data and audio behind the deck's sliders")
+    p.add_argument("--out", type=Path, required=True)
+    p.set_defaults(run=c.run_deck_data)
     p = sub.add_parser("all", help="run everything the deck shows and save the printouts")
     p.add_argument("--only", nargs="*")
     p.set_defaults(run=run_all)
