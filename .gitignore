@@ -1,0 +1,18 @@
+# Shared data and environment live in learning/voicelab and are never committed.
+/data
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.gguf
+checkpoints/
+runs/
+wandb/
+mlruns/
