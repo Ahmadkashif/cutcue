@@ -1,14 +1,14 @@
 # Customer brief: P3 Endpointer (Cutcue)
 
-From `learning/research_notes/project-customer-briefs.md`, written 22 Dec 2026 around the user's pick. Page: https://claude.ai/artifact/QxpTtjo35z6ZncwyL9KsLu
+Written 22 Dec 2026. The customer problem was picked from a research vault of real-world problems; this brief aims the build at it.
 
 **Scope:** Fits the spec
 
 **Customer:** Live-event podcast producers and their audio editors
 
-**Their pain:** "A 90-minute live show takes 15-25 hours to edit because of dead air and crowd noise."
+**The problem, as the customer would put it** (a paraphrase from research notes, not a quote from a real person): "A 90-minute live show takes 15-25 hours to edit because of dead air and crowd noise."
 
-**Evidence:** Unsourced (model-written). Vault entry `niches/podcasting-networks/live-event-podcast-producers/fix.md` in `~/Desktop/code/problem-discovery-index/problem-index/`.
+**Evidence:** Unsourced (model-written). Research vault entry `niches/podcasting-networks/live-event-podcast-producers/fix.md`.
 
 ## What changes in the build
 
@@ -27,7 +27,7 @@ Speech wrongly cut (ms per minute) and the share of labelled dead air found, aga
 
 > An endpointer for a phone agent and a dead-air cutter for an editor are the same detector with different costs: the agent hates a late cut-off, the editor hates a lost word.
 
-## Before saying it in public
+## Limits and guardrails
 
 - The 15-25 hours and the $300-600 per episode are unsourced vault claims.
 - ESC-50 carries a non-commercial licence, so it is fine for a demo but not for a product.

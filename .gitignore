@@ -1,4 +1,5 @@
-# Shared data and environment live in learning/voicelab and are never committed.
+# Shared data and environment live outside the repo and are never committed.
+.env
 /data
 .venv/
 __pycache__/

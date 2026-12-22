@@ -2,7 +2,7 @@
 
 Finds the dead air and crowd noise in a live-show recording and hands the editor a cut list.
 
-You are the agent building P3 of the user's voice AI study track. Up to four agents build four projects at the same time, each in its own folder under `learning/projects/`. Status: Not started.
+You are the agent building P3 of the owner's voice AI study track, a 20-build public portfolio. Up to four agents build four projects at the same time, each in its own folder under `learning/projects/`. Status: Not started.
 
 ## Read first, in this order
 
@@ -20,23 +20,24 @@ You are the agent building P3 of the user's voice AI study track. Up to four age
 
 ## Rules
 
-- The user does not write code. You write all of it. The user watches the demo, reads the code through the deck, and changes behaviour only through CLI flags, so every knob is a flag.
+- You write the code. The owner runs the demo, studies the code through the deck, and changes behaviour through CLI flags, so every knob is a flag.
 - Every module gets a docstring. Mark the code a deck stop covers with `# [S#] label`. Keep functions short, name constants with units, and fix seeds.
 - Never fake a number. Every figure in the deck comes from a real run. Label estimates as estimates.
 - CPU only (16 cores, 31 GB RAM, no GPU). Run Python only through `./vl`, which uses the shared environment, pins work to cores 0-7 at nice 10 and caps threads at 8. All four agents share those 8 cores, so keep a single command under about 3 minutes and a training run under about 20. If the spec needs a GPU, build the full script, run a scaled-down CPU version, and cite the published full-scale numbers as not reproduced here.
-- Shared environment: `../../voicelab/.venv` (Python 3.12, CPU torch). Never upgrade or downgrade a package that is already installed; another agent depends on it. If you need a version that conflicts, stop and ask the user. Install extras one at a time with `uv pip install --python ../../voicelab/.venv/bin/python <pkg>==<version>` and pin them in this folder's `requirements-extra.txt`.
+- Shared environment: `../../voicelab/.venv` (Python 3.12, CPU torch). Never upgrade or downgrade a package that is already installed; another agent depends on it. If you need a version that conflicts, stop and ask the owner. Install extras one at a time with `uv pip install --python ../../voicelab/.venv/bin/python <pkg>==<version>` and pin them in this folder's `requirements-extra.txt`.
 - Data: `./data` links to the shared `../../voicelab/data` (FSDD, LibriSpeech dev-clean, librispeech_lm, Speech Commands v0.02, ESC-50, text). Put new downloads there, under about 5 GB for this project, and say what you downloaded in the deck. Data and models are never committed.
 - Earlier builds import as packages, for example `from p01_phoneline.stft import stft`: every project folder is on the shared environment's path. Code this build imports from earlier builds: P1 (toneline). Earlier builds it learns from: P2 (burnprint). If one isn't built yet, use the library equivalent and say in the deck which project builds the from-scratch version.
 - Stay in this folder, plus your own deck and assets paths in `../../study-track/`. Don't edit other projects, `learning/voicelab/`, the study-track home page, the roadmap or TOUR_SPEC.
-- No outreach to any company named in the brief. No real patient, customer or child data. Use the user's own voice only, with consent. Place test calls and run attacks only against your own local stack.
+- No outreach to any company named in the brief. No real patient, customer or child data. Use the owner's own voice only, with consent. Place test calls and run attacks only against your own local stack.
+- This repo is public under the MIT licence. Never commit secrets, API keys, phone numbers or personal data; keep keys in an untracked `.env`. Commit no audio derived from a non-commercial dataset (ESC-50 is CC BY-NC). For any other dataset-derived file you commit, add its source and licence to `NOTICE.md`.
 - Prose in the deck and README: plain English, short sentences, no em-dashes, no "leverage", "robust" or "seamless".
 
 ## Git
 
-- This folder is the private repo `Ahmadkashif/cutcue`. Work on a branch (for example `build/p03`), never directly on `main`.
+- This folder is the public repo `Ahmadkashif/cutcue`. Work on a branch (for example `build/p03`), never directly on `main`.
 - End every commit message with `Co-Authored-By: Claude <noreply@anthropic.com>` (use your exact model name if you know it).
 - When the build, tests and deck are done, push and open a PR with `gh pr create`. Add `--reviewer Ahmadkashif` only if the active `gh` account is not Ahmadkashif, because GitHub refuses a review request to the PR's own author. Don't merge.
 
 ## When you finish
 
-Report in under 250 words: files created, test results, the slowest command's runtime, extra packages and downloads, anything in the spec you couldn't do on CPU and what you did instead, and the PR link. Then stop and wait for the user.
+Report in under 250 words: files created, test results, the slowest command's runtime, extra packages and downloads, anything in the spec you couldn't do on CPU and what you did instead, and the PR link. Then stop and wait for the owner.
