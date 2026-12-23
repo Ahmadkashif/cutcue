@@ -1,0 +1,190 @@
+{
+ "energy": {
+  "digits_f1": 0.7289149874327208,
+  "dense_f1": 0.8510243432967949,
+  "digits_long_f1": 0.6803823037385894,
+  "dense_long_f1": 0.943129749157898,
+  "score": 0.8008628459065008,
+  "knobs": {
+   "floor_window_s": 5.0,
+   "floor_percentile": 20.0,
+   "onset_db": 4.0,
+   "offset_db": 0.0,
+   "zcr_max": 0.25
+  },
+  "settings_tried": 1536,
+  "runners_up": [
+   {
+    "digits_f1": 0.7194174742848554,
+    "dense_f1": 0.856308336506854,
+    "digits_long_f1": 0.6805120111787482,
+    "dense_long_f1": 0.9436136303183349,
+    "score": 0.7999628630721981,
+    "knobs": {
+     "floor_window_s": 5.0,
+     "floor_percentile": 20.0,
+     "onset_db": 4.0,
+     "offset_db": 0.0,
+     "zcr_max": 0.35
+    }
+   },
+   {
+    "digits_f1": 0.7201079185672589,
+    "dense_f1": 0.8557915874309304,
+    "digits_long_f1": 0.6786702496798644,
+    "dense_long_f1": 0.9445562310314164,
+    "score": 0.7997814966773675,
+    "knobs": {
+     "floor_window_s": 8.0,
+     "floor_percentile": 20.0,
+     "onset_db": 4.0,
+     "offset_db": 0.0,
+     "zcr_max": 0.25
+    }
+   },
+   {
+    "digits_f1": 0.7105312792196197,
+    "dense_f1": 0.8619137162829897,
+    "digits_long_f1": 0.6776967331713089,
+    "dense_long_f1": 0.9455409323466499,
+    "score": 0.798920665255142,
+    "knobs": {
+     "floor_window_s": 8.0,
+     "floor_percentile": 20.0,
+     "onset_db": 4.0,
+     "offset_db": 0.0,
+     "zcr_max": 0.35
+    }
+   },
+   {
+    "digits_f1": 0.7343615633436699,
+    "dense_f1": 0.8416796393951298,
+    "digits_long_f1": 0.6796587013072446,
+    "dense_long_f1": 0.9388452330420344,
+    "score": 0.7986362842720196,
+    "knobs": {
+     "floor_window_s": 3.0,
+     "floor_percentile": 20.0,
+     "onset_db": 4.0,
+     "offset_db": 0.0,
+     "zcr_max": 0.25
+    }
+   },
+   {
+    "digits_f1": 0.7239760865397765,
+    "dense_f1": 0.8471983334892682,
+    "digits_long_f1": 0.6777707212177518,
+    "dense_long_f1": 0.9394478424709136,
+    "score": 0.7970982459294276,
+    "knobs": {
+     "floor_window_s": 3.0,
+     "floor_percentile": 20.0,
+     "onset_db": 4.0,
+     "offset_db": 0.0,
+     "zcr_max": 0.35
+    }
+   }
+  ],
+  "digits_only": {
+   "digits_f1": 0.7889407114619185,
+   "dense_f1": 0.6346307881672932,
+   "digits_long_f1": 0.7223265360773901,
+   "dense_long_f1": 0.8355023802442209,
+   "score": 0.7453501039877057,
+   "knobs": {
+    "floor_window_s": 2.0,
+    "floor_percentile": 45.0,
+    "onset_db": 4.0,
+    "offset_db": 0.0,
+    "zcr_max": 0.25
+   }
+  }
+ },
+ "agent": {
+  "cost_ms": 1102.982456140351,
+  "mean_wait_ms": 902.9824561403509,
+  "early_pct": 5.0,
+  "turns_heard": 120,
+  "knobs": {
+   "onset_db": 8.0,
+   "offset_db": 2.0,
+   "hangover_ms": 900
+  },
+  "settings_tried": 160,
+  "runners_up": [
+   {
+    "cost_ms": 1116.6961651917404,
+    "mean_wait_ms": 883.362831858407,
+    "early_pct": 5.833333333333333,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 8.0,
+     "offset_db": 4.0,
+     "hangover_ms": 900
+    }
+   },
+   {
+    "cost_ms": 1128.2318840579708,
+    "mean_wait_ms": 961.5652173913041,
+    "early_pct": 4.166666666666667,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 6.0,
+     "offset_db": 2.0,
+     "hangover_ms": 900
+    }
+   },
+   {
+    "cost_ms": 1128.5545722713864,
+    "mean_wait_ms": 895.2212389380531,
+    "early_pct": 5.833333333333333,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 8.0,
+     "offset_db": 3.0,
+     "hangover_ms": 900
+    }
+   },
+   {
+    "cost_ms": 1130.438596491228,
+    "mean_wait_ms": 930.438596491228,
+    "early_pct": 5.0,
+    "turns_heard": 120,
+    "knobs": {
+     "onset_db": 8.0,
+     "offset_db": 1.0,
+     "hangover_ms": 900
+    }
+   }
+  ]
+ },
+ "webrtc": {
+  "mode": 3,
+  "f1_by_mode": {
+   "0": 0.5486726685557446,
+   "1": 0.5931711571053482,
+   "2": 0.6700844377037676,
+   "3": 0.7292088068356599
+  }
+ },
+ "silero": {
+  "threshold": 0.65,
+  "f1_by_threshold": {
+   "0.2": 0.716792877068575,
+   "0.25": 0.77123416466447,
+   "0.3": 0.7967146148138251,
+   "0.35": 0.814815480093724,
+   "0.4": 0.8282970862165603,
+   "0.45": 0.8366620968817718,
+   "0.5": 0.8421137184931408,
+   "0.55": 0.8467163385453849,
+   "0.6": 0.8498887985382856,
+   "0.65": 0.8514309344028186,
+   "0.7": 0.8496025893322025,
+   "0.75": 0.8479544456920911,
+   "0.8": 0.8416427773191935,
+   "0.85": 0.8330211999061334,
+   "0.9": 0.8185132977525174
+  }
+ }
+}

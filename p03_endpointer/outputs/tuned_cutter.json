@@ -1,0 +1,67 @@
+{
+ "ours": {
+  "net_saved_s": 343.35,
+  "cut": {
+   "pad_ms": 400,
+   "hangover_ms": 200,
+   "crowd_margin": 3.0,
+   "min_crowd_s": 0.8
+  },
+  "vad": {
+   "onset_db": 8.0,
+   "offset_db": 4.0
+  }
+ },
+ "ours, no crowd step": {
+  "net_saved_s": 244.82,
+  "cut": {
+   "pad_ms": 400,
+   "hangover_ms": 200,
+   "crowd_margin": 0.0,
+   "min_crowd_s": 1.0
+  },
+  "vad": {
+   "onset_db": 8.0,
+   "offset_db": 4.0
+  }
+ },
+ "WebRTC mode 3": {
+  "net_saved_s": 234.41,
+  "cut": {
+   "pad_ms": 400,
+   "hangover_ms": 100,
+   "crowd_margin": 0.0,
+   "min_crowd_s": 1.0
+  },
+  "vad": {
+   "onset_db": 4.0,
+   "offset_db": 0.0
+  }
+ },
+ "Silero": {
+  "net_saved_s": 396.75,
+  "cut": {
+   "pad_ms": 400,
+   "hangover_ms": 100,
+   "crowd_margin": 0.0,
+   "min_crowd_s": 1.0
+  },
+  "vad": {
+   "onset_db": 4.0,
+   "offset_db": 0.0
+  }
+ },
+ "Silero + our crowd step": {
+  "net_saved_s": 402.38,
+  "cut": {
+   "pad_ms": 400,
+   "hangover_ms": 200,
+   "crowd_margin": 3.0,
+   "min_crowd_s": 1.2
+  },
+  "vad": {
+   "onset_db": 4.0,
+   "offset_db": 0.0
+  }
+ }
+}

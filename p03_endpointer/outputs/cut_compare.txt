@@ -1,0 +1,21 @@
+$ ./vl -m p03_endpointer cut-compare
+
+== The customer's numbers: mean of 5 synthetic 10-minute shows ==
+system                   removed (min)  speech cut (ms/min)  damaged  dead air found (%)  crowd found (%)  claps (%)  laughs (%)
+-----------------------  -------------  -------------------  -------  ------------------  ---------------  ---------  ----------
+ours                              1.40                33.00     1.60               79.47            39.88      76.15        3.01
+ours, no crowd step               1.02                29.60     1.20               75.83             2.73       2.57        2.22
+WebRTC mode 3                     1.03                10.00     1.00               75.55             4.73       5.17        3.42
+Silero                            1.50                 2.60     0.20               77.60            52.58      67.42       37.60
+Silero + our crowd step           1.57                 4.40     0.40               78.40            60.02      81.18       38.31
+'damaged' counts speech stretches that lost 50 ms or more, out of about 130 per show
+cut time given the right name, dead air or crowd: 97.5% (ours)
+
+== Our cutter, show by show ==
+seed  removed (min)  speech cut (ms/min)  dead air found (%)
+----  -------------  -------------------  ------------------
+   3           1.96                97.00               77.37
+   4           1.46                 0.00               84.76
+   5           1.04                68.00               88.82
+   6           1.17                 0.00               69.68
+   7           1.38                 0.00               76.70

@@ -1,0 +1,94 @@
+$ ./vl -m p03_endpointer endpoint
+
+== Hangover sweep at 20 dB SNR ==
+source  system      hangover (ms)  turns  cut off early (%)  mean wait (ms)  p95 wait (ms)
+------  ----------  -------------  -----  -----------------  --------------  -------------
+libri   ours                  100     60              85.00           76.67         110.00
+libri   ours                  200     60              66.67          185.00         231.00
+libri   ours                  300     60              50.00          246.00         310.00
+libri   ours                  400     60              43.33          345.88         794.00
+libri   ours                  500     60              35.00          423.33         884.00
+libri   ours                  600     60              25.00          568.00        1038.00
+libri   ours                  700     60              13.33          658.27        1198.50
+libri   ours                  800     60               6.67          819.46        1447.50
+libri   ours                  900     60               5.00          945.79        1614.00
+libri   ours                 1000     60               3.33         1091.21        3000.00
+libri   ours-frame            100     60              68.33          102.11         129.00
+libri   ours-frame            200     60              63.33          239.55         415.00
+libri   ours-frame            300     60              50.00          305.67         475.00
+libri   ours-frame            400     60              43.33          415.88         817.50
+libri   ours-frame            500     60              25.00          522.67         974.00
+libri   ours-frame            600     60              13.33          746.92        1626.00
+libri   ours-frame            700     60              10.00         1053.70        3000.00
+libri   ours-frame            800     60               3.33         1207.41        3000.00
+libri   ours-frame            900     60               3.33         1317.41        3000.00
+libri   ours-frame           1000     60               1.67         1442.54        3000.00
+libri   webrtc                100     60              83.33           99.00         171.00
+libri   webrtc                200     60              70.00          190.00         319.00
+libri   webrtc                300     60              50.00          295.00         443.00
+libri   webrtc                400     60              38.33          353.24         522.00
+libri   webrtc                500     60              28.33          457.21         664.00
+libri   webrtc                600     60              16.67          562.00         924.00
+libri   webrtc                700     60               8.33          711.09        1159.00
+libri   webrtc                800     60               5.00          830.18        1304.00
+libri   webrtc                900     60               3.33          988.28        1980.00
+libri   webrtc               1000     60               1.67         1115.76        2199.00
+libri   silero                100     60              75.00          168.00         233.00
+libri   silero                200     60              56.67          230.00         337.50
+libri   silero                300     60              41.67          317.43         440.00
+libri   silero                400     60              28.33          391.40         540.00
+libri   silero                500     60              18.33          479.80         640.00
+libri   silero                600     60              11.67          586.79         740.00
+libri   silero                700     60              10.00          688.52         840.00
+libri   silero                800     60               5.00          789.47         940.00
+libri   silero                900     60               3.33          890.34        1040.00
+libri   silero               1000     60               1.67          988.47        1140.00
+bench   ours                  100    289              40.14          123.74         237.33
+bench   ours                  200    289              38.75          261.96         448.75
+bench   ours                  300    289              35.29          385.03         837.89
+bench   ours                  400    289              32.87          517.48        1026.29
+bench   ours                  500    289              29.76          669.28        1394.82
+bench   ours                  600    289              24.57          827.79        2710.60
+bench   ours                  700    289              17.99          964.41        2882.59
+bench   ours                  800    289              12.80         1207.35        4105.44
+bench   ours                  900    289               7.27         1472.48        5096.38
+bench   ours                 1000    289               3.11         1618.67        5589.47
+bench   ours-frame            100    289              37.37          305.18         786.75
+bench   ours-frame            200    289              35.29          540.27        1751.41
+bench   ours-frame            300    289              30.45          832.47        3271.81
+bench   ours-frame            400    289              25.61         1056.45        4371.45
+bench   ours-frame            500    289              21.11         1463.00        7479.19
+bench   ours-frame            600    289              16.61         1718.58        7922.69
+bench   ours-frame            700    289              11.76         1926.03        8458.68
+bench   ours-frame            800    289               8.65         2244.93       10209.77
+bench   ours-frame            900    289               4.15         2469.40       10380.75
+bench   ours-frame           1000    289               0.69         2708.76       11396.87
+bench   webrtc                100    289              39.45          146.69         199.25
+bench   webrtc                200    289              38.41          250.36         361.22
+bench   webrtc                300    289              35.64          378.23         584.98
+bench   webrtc                400    289              32.18          494.11         877.13
+bench   webrtc                500    289              28.72          602.88        1009.09
+bench   webrtc                600    289              24.22          752.19        1611.12
+bench   webrtc                700    289              16.96          900.08        2329.00
+bench   webrtc                800    289              11.42         1145.67        3109.88
+bench   webrtc                900    289               6.23         1291.42        3544.72
+bench   webrtc               1000    289               3.11         1452.33        4202.51
+bench   silero                100    289              39.79          165.12         212.76
+bench   silero                200    289              37.72          262.32         312.27
+bench   silero                300    289              34.60          359.78         413.16
+bench   silero                400    289              31.14          456.12         514.04
+bench   silero                500    289              28.72          548.78         615.36
+bench   silero                600    289              22.15          637.80         715.70
+bench   silero                700    289              18.34          727.26         815.92
+bench   silero                800    289              12.46          828.90         918.89
+bench   silero                900    289               6.23          928.83        1017.25
+bench   silero               1000    289               0.69         1085.14        1296.96
+
+== Shortest hangover with at most 5% of sentences cut off early ==
+system      hangover (ms)  cut off early (%)  mean wait (ms)  p95 wait (ms)
+----------  -------------  -----------------  --------------  -------------
+ours                  850               5.00          860.35        1496.00
+ours-frame            800               3.33         1207.41        3000.00
+webrtc                800               5.00          830.18        1304.00
+silero                750               5.00          739.47         890.00
+plot: p03_endpointer/outputs/endpoint_curve.png

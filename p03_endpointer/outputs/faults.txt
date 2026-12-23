@@ -1,0 +1,37 @@
+$ ./vl -m p03_endpointer faults
+
+== Break it: every fault on the same test clips ==
+SNR (dB)  fault            F1    FAR   miss  segments  true words  ended mid-word (%)  false triggers/min  words missed (%)
+--------  ---------------  ----  ----  ----  --------  ----------  ------------------  ------------------  ----------------
+   20.00  none             0.78  0.16  0.05       566         487                1.23                7.77              0.00
+   20.00  fixed-threshold  0.77  0.14  0.10       531         487                2.46                5.89              0.00
+   20.00  no-hysteresis    0.85  0.07  0.10       544         487                2.26                5.02              0.00
+   20.00  no-hangover      0.79  0.15  0.05       646         487                3.70               12.32              0.00
+   20.00  gain-jump        0.62  0.39  0.04       435         487                0.82                5.65              0.00
+   20.00  dc-offset        0.74  0.02  0.38       464         487               10.88                0.00              3.90
+   20.00  babble           0.47  0.65  0.09       941         487                3.49               38.78              0.00
+   20.00  wrong-rate       0.22  0.20  0.80       461         487               14.17               20.80             60.99
+    5.00  none             0.71  0.15  0.20       578         487                3.90                8.32              0.00
+    5.00  fixed-threshold  0.40  0.99  0.00        63         487                0.00                0.24              0.00
+    5.00  no-hysteresis    0.67  0.06  0.40       553         487               21.15                5.34              0.00
+    5.00  no-hangover      0.72  0.14  0.21       665         487               20.12               12.64              0.00
+    5.00  gain-jump        0.57  0.38  0.14       445         487                2.87                6.20              0.00
+    5.00  dc-offset        0.62  0.11  0.40       558         487               12.11                8.40              6.37
+    5.00  babble           0.54  0.41  0.17       976         487                5.75               39.02              0.00
+    5.00  wrong-rate       0.20  0.18  0.83       455         487               14.37               21.04             62.83
+  none             healthy detector
+  fixed-threshold  no noise floor: always compare with -42 dBFS
+  no-hysteresis    one threshold for starting and continuing
+  no-hangover      declare the end after one quiet frame
+  gain-jump        automatic gain adds 12 dB halfway through
+  dc-offset        microphone offset of 5% of full scale, offset removal off
+  babble           3 other talkers at 5 dB SNR as extra noise
+  wrong-rate       8 kHz audio handed over as if it were 16 kHz
+
+== snr-power-bug: ask for an SNR, measure what you got ==
+asked (dB)  correct formula (dB)  with the bug (dB)
+----------  --------------------  -----------------
+        20                 20.00              10.00
+        10                 10.00               5.00
+         5                  5.00               2.50
+         0                  0.00               0.00

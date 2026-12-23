@@ -1,0 +1,34 @@
+$ ./vl -m p03_endpointer pitch
+
+== Synthetic tones, 80 to 400 Hz, exact pitch known ==
+method         noise  frames  median error (%)  gross error (%)  octave down (%)  octave up (%)
+-------------  -----  ------  ----------------  ---------------  ---------------  -------------
+autocorr-flat  clean    2340              0.20            26.50             9.32           0.00
+autocorr-flat  10 dB    2340              0.34            43.59            22.35           0.00
+autocorr       clean    2340              0.20             0.00             0.00           0.00
+autocorr       10 dB    2340              0.20             0.00             0.00           0.00
+yin            clean    2340              0.00             0.00             0.00           0.00
+yin            10 dB    2340              0.03             0.00             0.00           0.00
+
+== Five LibriSpeech sentences against librosa pyin, frames both call voiced ==
+method         utterance         frames  median error (%)  gross error (%)  octave down (%)  octave up (%)
+-------------  ----------------  ------  ----------------  ---------------  ---------------  -------------
+autocorr-flat  1462-170138-0000     907              0.61             7.17             3.97           0.22
+autocorr-flat  174-168635-0000      130              0.33             7.69             6.92           0.00
+autocorr-flat  1988-147956-0000     611              0.48             8.67             5.40           0.00
+autocorr-flat  2035-147960-0000     599              0.61            11.35             6.51           0.33
+autocorr-flat  2086-149214-0000     436              0.39             2.52             2.52           0.00
+autocorr-flat  all                 2683              0.53             7.72             4.77           0.15
+autocorr       1462-170138-0000     907              0.39             1.65             0.66           0.00
+autocorr       174-168635-0000      130              0.27             2.31             0.00           0.00
+autocorr       1988-147956-0000     611              0.36             0.16             0.16           0.00
+autocorr       2035-147960-0000     599              0.44             4.67             2.00           1.00
+autocorr       2086-149214-0000     436              0.26             0.00             0.00           0.00
+autocorr       all                 2683              0.36             1.75             0.71           0.22
+yin            1462-170138-0000     907              0.40             1.76             1.54           0.22
+yin            174-168635-0000      130              0.23             0.00             0.00           0.00
+yin            1988-147956-0000     611              0.28             0.82             0.82           0.00
+yin            2035-147960-0000     599              0.34             6.68             2.67           1.67
+yin            2086-149214-0000     436              0.28             0.00             0.00           0.00
+yin            all                 2683              0.32             2.27             1.30           0.45
+plot: p03_endpointer/outputs/pitch_track.png

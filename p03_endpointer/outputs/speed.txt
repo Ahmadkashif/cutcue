@@ -1,0 +1,12 @@
+$ ./vl -m p03_endpointer speed
+load average before the run: 36.3
+
+== Compute per chunk (this machine was shared with other jobs) ==
+chunk (ms)  chunks  median (us)  p99 (us)  max (us)
+----------  ------  -----------  --------  --------
+        10    5950        39.10    139.57  14742.69
+        20    2950        74.87    364.43   4729.53
+       100     550       352.29    892.36   2462.65
+real-time factor at 10 ms: 0.0054
+real-time factor at 20 ms: 0.0047
+real-time factor at 100 ms: 0.0037

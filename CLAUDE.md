@@ -34,10 +34,12 @@ You are the agent building P3 of the owner's voice AI study track, a 20-build pu
 
 ## Git
 
-- This folder is the public repo `Ahmadkashif/cutcue`. Work on a branch (for example `build/p03`), never directly on `main`.
-- End every commit message with `Co-Authored-By: Claude <noreply@anthropic.com>` (use your exact model name if you know it).
-- When the build, tests and deck are done, push and open a PR with `gh pr create`. Add `--reviewer Ahmadkashif` only if the active `gh` account is not Ahmadkashif, because GitHub refuses a review request to the PR's own author. Don't merge.
+Commits and pull requests follow `~/Desktop/code/GITHUB-WORKFLOW.md`. Read it before any git or GitHub command.
+
+- This folder is the public repo `Ahmadkashif/cutcue`.
+- This project is built by a squad, so its orchestrator does all git work. The builder never branches, commits, pushes, or opens or merges a PR. When a piece of work is ready, the builder tells the orchestrator which paths changed and how they were tested.
+- Every commit message ends with a `Co-Authored-By: Claude` trailer (with the exact model name where known).
 
 ## When you finish
 
-Report in under 250 words: files created, test results, the slowest command's runtime, extra packages and downloads, anything in the spec you couldn't do on CPU and what you did instead, and the PR link. Then stop and wait for the owner.
+Report in under 250 words: files created, test results, the slowest command's runtime, extra packages and downloads, anything in the spec you couldn't do on CPU and what you did instead, and the paths you changed. Then stop and wait for the orchestrator.
