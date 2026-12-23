@@ -79,3 +79,7 @@ Labels are one `int8` per 10 ms: 0 background, 1 speech, 2 crowd only. **The `no
 ## Licence
 
 Code and docs: MIT (see `LICENSE`). Third-party data and anything derived from it keep their own licences, listed in `NOTICE.md`.
+
+## Contributing
+
+Commits and pull requests follow `~/Desktop/code/GITHUB-WORKFLOW.md`. Read it before any git or GitHub command.
