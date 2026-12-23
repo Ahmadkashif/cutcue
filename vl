@@ -2,6 +2,6 @@
 # Run Python from the shared voicelab environment, capped at 8 of the 16 CPU cores and at low priority.
 # Runs from this project folder, so this project's package wins over any same-named folder elsewhere.
 # Usage (from anywhere):  ./vl -m <package> demo
-export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 VECLIB_MAXIMUM_THREADS=8
+export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 VECLIB_MAXIMUM_THREADS=8 ORT_DISABLE_TELEMETRY=1
 cd "$(dirname "$0")"
 exec nice -n 10 taskset -c 0-7 ../../voicelab/.venv/bin/python "$@"
